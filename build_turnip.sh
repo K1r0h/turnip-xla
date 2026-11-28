@@ -11,7 +11,9 @@ INSTALL_DIR="$WORKDIR/install"
 NDKVER="android-ndk-r29"
 NDK="$WORKDIR/$NDKVER/toolchains/llvm/prebuilt/linux-x86_64/bin"
 MIN_API=28
-MESA_COMMIT="${MESA_COMMIT:-}"
+# xla: Mesa is pinned to the commit this branch was tested with; override with MESA_COMMIT=<sha> (or "main").
+MESA_COMMIT="${MESA_COMMIT:-db900862c6fbb96953970c718014ff4bb3020330}"
+[ "$MESA_COMMIT" = main ] && MESA_COMMIT=""
 
 log() { echo -e "${green}$*${nocolor}"; }
 die() { echo -e "${red}$*${nocolor}" >&2; exit 1; }
@@ -181,7 +183,7 @@ package_driver() {
     header_version="$(awk '$2 == "VK_HEADER_VERSION" {print $3}' include/vulkan/vulkan_core.h)"
     [[ "$header_version" =~ ^[0-9]+$ ]] || die "VK_HEADER_VERSION inválido"
     output_dir="$INSTALL_DIR/lib"
-    archive="$WORKDIR/Turnip_v27.0.0-R3.zip"
+    archive="$WORKDIR/Turnip_v27.0.0-xla.zip"
 
     python3 - "$mesa_sha" "$header_version" "$MIN_API" "$output_dir/meta.json" <<'PYMETA'
 import json
@@ -191,10 +193,10 @@ from pathlib import Path
 commit, header_version, min_api, output = sys.argv[1:]
 meta = {
     "schemaVersion": 1,
-    "name": "Turnip v27.0.0-R3",
-    "description": f"Mesa {commit}",
-    "author": "StevenMXZ",
-    "packageVersion": "R2",
+    "name": "Turnip v27.0.0-xla",
+    "description": f"turnip-xla (StevenMXZ Adreno-Tools-Drivers R3 patches), Mesa {commit}",
+    "author": "StevenMXZ, K1r0h",
+    "packageVersion": "xla",
     "vendor": "Mesa",
     "driverVersion": f"Vulkan 1.4.{header_version}",
     "minApi": int(min_api),
